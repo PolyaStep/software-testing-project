@@ -1,0 +1,120 @@
+### **Register functionality TestSuit (Collection of Test case) Overview**
+
+******************** Settings ********************
+
+*** Settings ***
+
+Documentation    Testing the GitLab user registration functionality. Covers valid registration, invalid inputs, validation rules, and edge cases.
+
+Pre Condition    Open Browser
+Post Condition   Close All Browsers
+Tags             Register, Signup, UserCreation, GitLab
+
+
+******************** Common Variables ********************
+
+*** Variables ***
+
+# NOTE: Do not upload real credentials.
+
+RegisterUrl=            https://gitlab.com/users/sign_up
+
+Valid_Username=         testuser123
+Valid_Email=            testuser123@example.com
+Valid_Password=         StrongPass123!
+
+Existing_Email=         existinguser@example.com
+
+Invalid_Email=          invalid-email-format
+Weak_Password=          12345
+Empty=
+
+
+******************** Test Cases ********************
+
+*** Test Cases ***
+
+# Positive Tests
+
+TC_REGISTER_001 - Register With Valid Credentials
+    Navigate To Register Page    RegisterUrl
+    Input Username               Valid_Username
+    Input Email                  Valid_Email
+    Input Password               Valid_Password
+    Submit Registration Form
+    Verify Account Is Created Successfully
+    Verify User Is Redirected To Welcome Or Dashboard Page
+    Assert User Is Logged In
+
+
+# Negative Tests
+
+TC_REGISTER_002 - Register With Existing Email
+    Navigate To Register Page    RegisterUrl
+    Input Username               Valid_Username
+    Input Email                  Existing_Email
+    Input Password               Valid_Password
+    Submit Registration Form
+    Verify Page Should Contain   Email has already been taken
+    Assert Registration Failed
+
+
+TC_REGISTER_003 - Register With Invalid Email Format
+    Navigate To Register Page    RegisterUrl
+    Input Username               Valid_Username
+    Input Email                  Invalid_Email
+    Input Password               Valid_Password
+    Submit Registration Form
+    Verify Validation Error For Email
+    Assert Registration Failed
+
+
+TC_REGISTER_004 - Register With Weak Password
+    Navigate To Register Page    RegisterUrl
+    Input Username               Valid_Username
+    Input Email                  Valid_Email
+    Input Password               Weak_Password
+    Submit Registration Form
+    Verify Password Strength Error Message
+    Assert Registration Failed
+
+
+TC_REGISTER_005 - Register With Empty Fields
+    Navigate To Register Page    RegisterUrl
+    Input Username               Empty
+    Input Email                  Empty
+    Input Password               Empty
+    Submit Registration Form
+    Verify Required Field Errors Are Displayed
+    Assert Registration Failed
+
+
+TC_REGISTER_006 - Register Without Completing Required Fields
+    Navigate To Register Page    RegisterUrl
+    Input Username               Valid_Username
+    Input Email                  Empty
+    Input Password               Valid_Password
+    Submit Registration Form
+    Verify Required Field Error For Email
+    Assert Registration Failed
+
+
+TC_REGISTER_007 - Register With Special Characters In Username
+    Navigate To Register Page    RegisterUrl
+    Input Username               user@#$
+    Input Email                  Valid_Email
+    Input Password               Valid_Password
+    Submit Registration Form
+    Verify Validation Error For Username
+    Assert Registration Failed
+
+
+TC_REGISTER_008 - Register With Script Injection Input
+    Navigate To Register Page    RegisterUrl
+    Input Username               <script>alert("test")</script>
+    Input Email                  Valid_Email
+    Input Password               Valid_Password
+    Submit Registration Form
+    Verify Input Is Sanitized
+    Assert Script Is Not Executed
+    Assert Registration Failed

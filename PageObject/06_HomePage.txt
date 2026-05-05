@@ -1,0 +1,58 @@
+### **Home Page functionality TestSuit Overview**
+
+******************** Settings ********************
+
+*** Settings ***
+
+Documentation    Testing GitLab Home page after login, including project list visibility, navigation, and pagination.
+
+Pre Condition    User is logged in
+Post Condition   Close All Browsers
+Tags             HomePage, Dashboard, GitLab
+
+
+******************** Common Variables ********************
+
+*** Variables ***
+
+HomePageUrl=        https://gitlab.com/
+
+
+******************** Test Cases ********************
+
+*** Test Cases ***
+
+TC_HOME_001 - Home Page Loads Successfully
+    Navigate To Home Page    HomePageUrl
+    Verify Home Page Is Loaded
+    Assert User Navigation Menu Is Visible
+    Assert Project Area Is Visible
+
+
+TC_HOME_002 - Project List Is Displayed
+    Navigate To Home Page    HomePageUrl
+    Verify Project List Section Is Visible
+    Assert Existing Projects Are Displayed Or Empty State Message Is Shown
+
+
+TC_HOME_003 - Project Pagination Works
+    Navigate To Home Page    HomePageUrl
+    Scroll To Project List
+    Click Next Page Or Pagination Button
+    Verify Project List Updates
+    Assert No Error Message Is Displayed
+
+
+TC_HOME_004 - Search Project From Home Page
+    Navigate To Home Page    HomePageUrl
+    Input Project Search Keyword
+    Submit Search
+    Verify Search Results Are Displayed
+    Assert Search Results Match Keyword
+
+
+TC_HOME_005 - Home Page Navigation To New Project Works
+    Navigate To Home Page    HomePageUrl
+    Click New Project Button
+    Verify Page URL Should Contain    /projects/new
+    Assert Project Creation Page Is Visible

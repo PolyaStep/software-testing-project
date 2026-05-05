@@ -1,0 +1,132 @@
+### **Login functionality TestSuit (Collection of Test case) Overview**
+
+******************** Settings ********************
+
+*** Settings ***
+
+Documentation    Testing the GitLab login functionality. The test suite covers valid login, invalid credentials, empty fields, navigation links, and form validation.
+
+Pre Condition    Open Browser
+Post Condition   Close All Browsers
+Tags             Login, Authentication, GitLab
+
+******************** Common Variables ********************
+
+*** Variables ***
+
+# NOTE: Do not upload real login credentials.
+# Test data is defined as variables for easy access.
+
+LoginUrl=              https://gitlab.com/users/sign_in
+RegisterUrl=           https://gitlab.com/users/sign_up
+ForgotPasswordUrl=     https://gitlab.com/users/password/new
+
+Valid_Username=        test_user@example.com
+Valid_Password=        ValidPassword123
+
+Invalid_Username=      invalid_user@example.com
+Invalid_Password=      WrongPassword123
+Empty=
+
+
+******************** Test Cases ********************
+
+*** Test Cases ***
+
+# Positive Tests
+
+TC_LOGIN_001 - Login With Valid Credentials
+    Navigate To Login Page    LoginUrl
+    Input Username            Valid_Username
+    Input Password            Valid_Password
+    Submit Login Form
+    Verify User Is Redirected To GitLab Home Page
+    Verify Logged In User Interface Is Visible
+    Assert Page Should Not Contain Login Form
+
+
+TC_LOGIN_002 - Forgot Password Page Opens Correctly
+    Navigate To Login Page    LoginUrl
+    Click Forgot Password Link
+    Verify Page URL Should Contain    /users/password/new
+    Verify Page Should Contain        Reset your password
+    Assert Password Reset Form Is Visible
+
+
+TC_LOGIN_003 - Sign Up Link Redirects Correctly
+    Navigate To Login Page    LoginUrl
+    Click Register Or Sign Up Link
+    Verify Page URL Should Contain    /users/sign_up
+    Verify Page Should Contain        Register
+    Assert Registration Form Is Visible
+
+
+# Negative Tests
+
+TC_LOGIN_004 - Login With Invalid Password
+    Navigate To Login Page    LoginUrl
+    Input Username            Valid_Username
+    Input Password            Invalid_Password
+    Submit Login Form
+    Verify Page Should Contain        Invalid login or password.
+    Assert User Remains On Login Page
+    Assert Page URL Should Contain    /users/sign_in
+
+
+TC_LOGIN_005 - Login With Invalid Username
+    Navigate To Login Page    LoginUrl
+    Input Username            Invalid_Username
+    Input Password            Valid_Password
+    Submit Login Form
+    Verify Page Should Contain        Invalid login or password.
+    Assert User Remains On Login Page
+    Assert Page URL Should Contain    /users/sign_in
+
+
+TC_LOGIN_006 - Login With Empty Username And Empty Password
+    Navigate To Login Page    LoginUrl
+    Input Username            Empty
+    Input Password            Empty
+    Submit Login Form
+    Verify Required Field Validation Is Displayed
+    Assert User Remains On Login Page
+    Assert Login Form Is Still Visible
+
+
+TC_LOGIN_007 - Login With Valid Username And Empty Password
+    Navigate To Login Page    LoginUrl
+    Input Username            Valid_Username
+    Input Password            Empty
+    Submit Login Form
+    Verify Required Field Validation Is Displayed For Password
+    Assert User Remains On Login Page
+    Assert Login Form Is Still Visible
+
+
+TC_LOGIN_008 - Login With Empty Username And Valid Password
+    Navigate To Login Page    LoginUrl
+    Input Username            Empty
+    Input Password            Valid_Password
+    Submit Login Form
+    Verify Required Field Validation Is Displayed For Username
+    Assert User Remains On Login Page
+    Assert Login Form Is Still Visible
+
+
+TC_LOGIN_009 - Login With Invalid Email Format
+    Navigate To Login Page    LoginUrl
+    Input Username            invalid-email-format
+    Input Password            Valid_Password
+    Submit Login Form
+    Verify Page Should Contain        Invalid login or password.
+    Assert User Remains On Login Page
+
+
+TC_LOGIN_010 - Login Form Should Not Accept Script Input
+    Navigate To Login Page    LoginUrl
+    Input Username            <script>alert("test")</script>
+    Input Password            Invalid_Password
+    Submit Login Form
+    Verify Page Should Contain        Invalid login or password.
+    Assert Script Is Not Executed
+    Assert User Remains On Login Page

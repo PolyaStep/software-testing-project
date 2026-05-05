@@ -1,0 +1,97 @@
+### **Issue functionality TestSuit (Collection of Test case) Overview**
+
+******************** Settings ********************
+
+*** Settings ***
+
+Documentation    Testing GitLab Issue functionality including Create, Read, Update, Delete operations.
+
+Pre Condition    User is logged in AND project is already created
+Post Condition   Close All Browsers
+Tags             Issue, CRUD, GitLab
+
+
+******************** Common Variables ********************
+
+*** Variables ***
+
+IssuePageUrl=            https://gitlab.com/projects
+
+Valid_Issue_Title=       Test Issue Title
+Updated_Issue_Title=     Updated Issue Title
+
+Duplicate_Issue_Title=   Test Issue Title
+
+Empty=
+
+
+******************** Test Cases ********************
+
+*** Test Cases ***
+
+# Positive Tests
+
+TC_ISSUE_001 - Create New Issue
+    Navigate To Project Issue Page
+    Click New Issue Button
+    Input Issue Title          Valid_Issue_Title
+    Submit Issue Creation
+    Verify Issue Is Created Successfully
+    Verify Page Should Contain Issue Title
+    Assert Issue Is Visible In Issue List
+
+
+TC_ISSUE_002 - Update Issue Title
+    Navigate To Existing Issue
+    Click Edit Issue
+    Update Issue Title         Updated_Issue_Title
+    Save Changes
+    Verify Issue Title Is Updated
+    Assert Updated Title Is Visible
+
+
+TC_ISSUE_003 - Delete Issue
+    Navigate To Existing Issue
+    Click Delete Issue
+    Confirm Deletion
+    Verify Issue Is Deleted
+    Assert Issue Is Not Visible In Issue List
+
+
+# Negative Tests
+
+TC_ISSUE_004 - Create Issue With Empty Title
+    Navigate To Project Issue Page
+    Click New Issue Button
+    Input Issue Title          Empty
+    Submit Issue Creation
+    Verify Required Field Error Message
+    Assert Issue Is Not Created
+
+
+TC_ISSUE_005 - Create Issue With Duplicate Title
+    Navigate To Project Issue Page
+    Click New Issue Button
+    Input Issue Title          Duplicate_Issue_Title
+    Submit Issue Creation
+    Verify System Handles Duplicate Titles Properly
+    Assert No System Crash Occurs
+
+
+TC_ISSUE_006 - Issue Title Should Not Accept Script Input
+    Navigate To Project Issue Page
+    Click New Issue Button
+    Input Issue Title          <script>alert("test")</script>
+    Submit Issue Creation
+    Verify Input Is Sanitized
+    Assert Script Is Not Executed
+    Assert Issue Is Not Created
+
+
+TC_ISSUE_007 - Cancel Issue Creation
+    Navigate To Project Issue Page
+    Click New Issue Button
+    Input Issue Title          Valid_Issue_Title
+    Click Cancel Button
+    Verify User Is Redirected Back
+    Assert Issue Is Not Created

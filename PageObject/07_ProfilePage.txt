@@ -1,0 +1,65 @@
+### **Profile Page functionality TestSuit Overview**
+
+******************** Settings ********************
+
+*** Settings ***
+
+Documentation    Testing GitLab Profile page functionality including viewing profile, updating profile information, and validation.
+
+Pre Condition    User is logged in
+Post Condition   Close All Browsers
+Tags             Profile, UserSettings, GitLab
+
+
+******************** Common Variables ********************
+
+*** Variables ***
+
+ProfilePageUrl=        https://gitlab.com/-/profile
+
+Valid_Profile_Name=    Test User
+Updated_Profile_Name=  Updated Test User
+Invalid_Profile_Name=  <script>alert("test")</script>
+Empty=
+
+
+******************** Test Cases ********************
+
+*** Test Cases ***
+
+TC_PROFILE_001 - Open Profile Page
+    Navigate To Profile Page    ProfilePageUrl
+    Verify Profile Page Is Loaded
+    Assert User Profile Information Is Visible
+
+
+TC_PROFILE_002 - Update Profile Name
+    Navigate To Profile Page    ProfilePageUrl
+    Input Profile Name         Updated_Profile_Name
+    Save Profile Changes
+    Verify Success Message Is Displayed
+    Assert Updated Profile Name Is Visible
+
+
+TC_PROFILE_003 - Update Profile With Empty Name
+    Navigate To Profile Page    ProfilePageUrl
+    Input Profile Name         Empty
+    Save Profile Changes
+    Verify Required Field Error Message
+    Assert Profile Is Not Updated
+
+
+TC_PROFILE_004 - Profile Name Should Not Accept Script Input
+    Navigate To Profile Page    ProfilePageUrl
+    Input Profile Name         Invalid_Profile_Name
+    Save Profile Changes
+    Verify Input Is Sanitized
+    Assert Script Is Not Executed
+
+
+TC_PROFILE_005 - Cancel Profile Changes
+    Navigate To Profile Page    ProfilePageUrl
+    Input Profile Name         Updated_Profile_Name
+    Click Cancel Button
+    Verify User Remains On Profile Page
+    Assert Unsaved Changes Are Not Applied

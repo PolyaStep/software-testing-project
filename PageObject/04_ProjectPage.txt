@@ -1,0 +1,112 @@
+### **Project functionality TestSuit (Collection of Test case) Overview**
+
+******************** Settings ********************
+
+*** Settings ***
+
+Documentation    Testing GitLab project functionality including Create, Read, Update, Delete (CRUD operations).
+
+Pre Condition    User is logged in
+Post Condition   Close All Browsers
+Tags             Project, CRUD, GitLab
+
+
+******************** Common Variables ********************
+
+*** Variables ***
+
+ProjectPageUrl=         https://gitlab.com/projects/new
+
+Valid_Project_Name=     TestProject123
+Updated_Project_Name=   UpdatedProject123
+
+Duplicate_Project_Name= TestProject123
+
+Empty=
+
+
+******************** Test Cases ********************
+
+*** Test Cases ***
+
+# Positive Tests
+
+TC_PROJECT_001 - Create New Blank Project
+    Navigate To Project Page    ProjectPageUrl
+    Input Project Name         Valid_Project_Name
+    Select Create Blank Project
+    Submit Project Creation
+    Verify Project Is Created Successfully
+    Verify Page Should Contain Project Name
+    Assert Success Message Is Displayed
+
+
+TC_PROJECT_002 - Create Project From Template
+    Navigate To Project Page    ProjectPageUrl
+    Select Create From Template
+    Choose Template
+    Input Project Name         Valid_Project_Name
+    Submit Project Creation
+    Verify Project Is Created Successfully
+    Assert Template Project Is Visible
+
+
+TC_PROJECT_003 - Update Project Name
+    Navigate To Existing Project
+    Go To Project Settings
+    Update Project Name        Updated_Project_Name
+    Save Changes
+    Verify Project Name Is Updated
+    Assert Updated Name Is Displayed
+
+
+TC_PROJECT_004 - Delete Project
+    Navigate To Existing Project
+    Go To Project Settings
+    Click Delete Project
+    Confirm Deletion
+    Verify Project Is Deleted
+    Assert Project Is No Longer Accessible
+
+
+# Negative Tests
+
+TC_PROJECT_005 - Create Project With Empty Name
+    Navigate To Project Page    ProjectPageUrl
+    Input Project Name         Empty
+    Submit Project Creation
+    Verify Required Field Error Message
+    Assert Project Is Not Created
+
+
+TC_PROJECT_006 - Create Project With Duplicate Name
+    Navigate To Project Page    ProjectPageUrl
+    Input Project Name         Duplicate_Project_Name
+    Submit Project Creation
+    Verify Error Message For Duplicate Name
+    Assert Project Is Not Created
+
+
+TC_PROJECT_007 - Create Project With Special Characters Only
+    Navigate To Project Page    ProjectPageUrl
+    Input Project Name         @@@###
+    Submit Project Creation
+    Verify Validation Error Message
+    Assert Project Is Not Created
+
+
+TC_PROJECT_008 - Project Name Field Should Not Accept Script Input
+    Navigate To Project Page    ProjectPageUrl
+    Input Project Name         <script>alert("test")</script>
+    Submit Project Creation
+    Verify Input Is Sanitized
+    Assert Script Is Not Executed
+    Assert Project Is Not Created
+
+
+TC_PROJECT_009 - Cancel Project Creation
+    Navigate To Project Page    ProjectPageUrl
+    Input Project Name         Valid_Project_Name
+    Click Cancel Button
+    Verify User Is Redirected Back
+    Assert Project Is Not Created
